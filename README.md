@@ -18,3 +18,5 @@ View your app in AI Studio: https://ai.studio/apps/67a8311e-5327-46b3-8345-dcdd4
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+
+题目线上演示请看：https://math.simawt.cn/Equidiagonal_Theory/

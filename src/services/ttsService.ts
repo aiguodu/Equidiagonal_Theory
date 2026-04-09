@@ -1,6 +1,14 @@
+/**
+ * Browser-side TTS Service for Equidiagonal_Theory
+ * Calls the shared TTS proxy /api/tts
+ */
+
+const TTS_PROXY_URL = '/tts';
+
 export interface TTSState {
   isPlaying: boolean;
   currentText: string;
+  status: 'idle' | 'loading' | 'playing' | 'paused' | 'error';
 }
 
 type Subscriber = (state: TTSState) => void;
@@ -11,6 +19,7 @@ class TTSService {
   private state: TTSState = {
     isPlaying: false,
     currentText: "",
+    status: 'idle'
   };
 
   subscribe(callback: Subscriber) {
@@ -26,40 +35,38 @@ class TTSService {
   async play(text: string) {
     this.stop();
     
-    this.state = { isPlaying: true, currentText: text };
+    this.state = { ...this.state, isPlaying: true, currentText: text, status: 'loading' };
     this.notify();
 
     try {
-      // 调用本地 3001 端口的 TTS 代理服务
-      const response = await fetch("http://localhost:3001/api/tts", {
+      const response = await fetch(TTS_PROXY_URL, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text }),
       });
 
-      if (!response.ok) {
-        throw new Error("TTS API failed");
-      }
+      if (!response.ok) throw new Error("TTS API failed");
 
-      const blob = await response.blob();
+      const arrayBuffer = await response.arrayBuffer();
+      const blob = new Blob([arrayBuffer], { type: 'audio/mpeg' });
       const url = URL.createObjectURL(blob);
       
       this.audio = new Audio(url);
-      this.audio.onended = () => {
-        this.state = { isPlaying: false, currentText: "" };
+      this.audio.onplay = () => {
+        this.state = { ...this.state, status: 'playing' };
         this.notify();
+      };
+      this.audio.onended = () => {
+        this.state = { ...this.state, isPlaying: false, status: 'idle' };
+        this.notify();
+        URL.revokeObjectURL(url);
       };
       
       await this.audio.play();
     } catch (error) {
       console.error("TTS Playback error:", error);
-      // 即使音频播放失败，也模拟一段显示时间，保证字幕能看到
-      setTimeout(() => {
-        this.state = { isPlaying: false, currentText: "" };
-        this.notify();
-      }, Math.max(text.length * 200, 3000));
+      this.state = { isPlaying: false, currentText: "", status: 'error' };
+      this.notify();
     }
   }
 
@@ -69,7 +76,7 @@ class TTSService {
       this.audio.currentTime = 0;
       this.audio = null;
     }
-    this.state = { isPlaying: false, currentText: "" };
+    this.state = { ...this.state, isPlaying: false, status: 'idle' };
     this.notify();
   }
 }

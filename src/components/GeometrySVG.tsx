@@ -7,23 +7,23 @@ interface GeometrySVGProps {
 export default function GeometrySVG({ step }: GeometrySVGProps) {
   // SVG 坐标系点位定义 (Math -> SVG, Scale = 40)
   const pts = {
-    B: { x: 40, y: 350 },
-    C: { x: 200, y: 350 },
-    E: { x: 120, y: 211.44 },
-    D: { x: 280, y: 211.44 },
-    A: { x: 200, y: 72.88 },
-    O: { x: 200, y: 211.44 },
+    B: { x: 40, y: 300 },
+    C: { x: 200, y: 300 },
+    E: { x: 120, y: 161.44 },
+    D: { x: 280, y: 161.44 },
+    A: { x: 200, y: 22.88 },
+    O: { x: 200, y: 161.44 },
     // Step 4 动点
-    M: { x: 200, y: 171.44 },
-    N: { x: 269.28, y: 211.44 },
-    P: { x: 234.64, y: 191.44 },
+    M: { x: 200, y: 121.44 },
+    N: { x: 269.28, y: 161.44 },
+    P: { x: 234.64, y: 141.44 },
     // Step 5 最远点
-    P_max: { x: 230.24, y: 185.24 },
+    P_max: { x: 230.24, y: 135.24 },
   };
 
   return (
-    <div className="w-full h-full flex items-center justify-center bg-white relative overflow-hidden rounded-l-2xl">
-      <svg viewBox="0 0 400 400" className="w-full h-full max-w-[400px] max-h-[400px]">
+    <div className="w-full h-full relative overflow-hidden bg-white">
+      <svg viewBox="0 0 400 400" className="w-[400px] h-[400px]">
         {/* 基础图形 (Step 1+) */}
         <g stroke="#334155" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
           {/* 梯形 ABCD 外框 */}

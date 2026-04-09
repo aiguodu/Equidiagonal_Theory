@@ -3,24 +3,27 @@ import { motion, AnimatePresence } from "motion/react";
 import { ttsService, TTSState } from "../services/ttsService";
 
 export default function TTSSubtitles() {
-  const [ttsState, setTtsState] = useState<TTSState>({ isPlaying: false, currentText: "" });
+  const [ttsState, setTtsState] = useState<TTSState>({ isPlaying: false, currentText: "", status: 'idle' });
 
   useEffect(() => {
     const unsubscribe = ttsService.subscribe(setTtsState);
     return unsubscribe;
   }, []);
 
+  const isVisible = !!ttsState.currentText;
+
   return (
     <AnimatePresence>
-      {ttsState.isPlaying && ttsState.currentText && (
+      {isVisible && (
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 20 }}
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 w-[80%] max-w-lg z-50 pointer-events-none"
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.95 }}
+          transition={{ duration: 0.35, ease: "easeOut" }}
+          className="w-[90%] max-w-2xl mx-auto z-50 pointer-events-none"
         >
-          <div className="bg-slate-900/80 backdrop-blur-md rounded-xl p-4 shadow-2xl border border-white/10">
-            <p className="text-white/90 text-center text-sm md:text-base leading-relaxed font-medium tracking-wide">
+          <div className="bg-slate-900/60 backdrop-blur-md rounded-2xl px-5 py-3 shadow-2xl border border-white/10">
+            <p className="text-white text-sm md:text-base text-center leading-relaxed tracking-wide font-medium">
               {ttsState.currentText}
             </p>
           </div>
